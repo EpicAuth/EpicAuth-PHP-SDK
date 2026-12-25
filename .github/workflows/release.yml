@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-release:
+    name: Verify & Create GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, json, sodium
+          coverage: none
+
+      - name: Verify tag matches EpicAuth\Version::CURRENT
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          SDK_VERSION="$(php -r 'require "src/Version.php"; echo EpicAuth\Version::CURRENT;')"
+          if [ "$TAG_VERSION" != "$SDK_VERSION" ]; then
+            echo "Tag version ($TAG_VERSION) does not match EpicAuth\\Version::CURRENT ($SDK_VERSION)"
+            exit 1
+          fi
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Lint PHP files
+        run: |
+          find src tests examples -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Run PHPUnit test suite
+        run: vendor/bin/phpunit
+
+      # Packagist automatically indexes new versions when a GitHub tag/release is
+      # published (configure the Packagist GitHub auto-update webhook once after
+      # submitting https://github.com/EpicAuth/EpicAuth-PHP-SDK on packagist.org;
+      # no manual `composer publish` step is needed).
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true

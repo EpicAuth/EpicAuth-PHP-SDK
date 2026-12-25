@@ -1,0 +1,53 @@
+{
+    "name": "epicauth/sdk",
+    "description": "Official zero-dependency PHP SDK for EpicAuth — licensing, user authentication, HWID locking, remote variables, protected files, webhooks, and Ed25519-verified sessions.",
+    "type": "library",
+    "keywords": [
+        "epicauth",
+        "authentication",
+        "licensing",
+        "hwid",
+        "ed25519",
+        "sdk"
+    ],
+    "homepage": "https://epicauth.cc",
+    "license": "Elastic-2.0",
+    "authors": [
+        {
+            "name": "EpicAuth",
+            "homepage": "https://epicauth.cc"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/EpicAuth/EpicAuth-PHP-SDK/issues",
+        "source": "https://github.com/EpicAuth/EpicAuth-PHP-SDK",
+        "docs": "https://github.com/EpicAuth/EpicAuth-PHP-SDK/tree/main/docs"
+    },
+    "require": {
+        "php": "^8.2",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-sodium": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "EpicAuth\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "EpicAuth\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "php -r 'foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(\"src\")) as $f) { if ($f->getExtension() === \"php\") { passthru(\"php -l \" . escapeshellarg($f->getPathname()), $code); if ($code !== 0) exit($code); } }'"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

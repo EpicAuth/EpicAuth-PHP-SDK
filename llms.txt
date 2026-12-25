@@ -1,0 +1,53 @@
+# EpicAuth PHP SDK (`epicauth/sdk`)
+
+> Official zero-dependency PHP 8.2+ SDK for [EpicAuth](https://epicauth.cc) — licensing, user authentication, HWID locking, remote variables, protected files, webhooks, and Ed25519-verified sessions.
+
+## Installation
+
+```bash
+composer require epicauth/sdk
+```
+
+Requires PHP `^8.2` with `ext-json`, `ext-curl`, and `ext-sodium`.
+
+## Core Rules (Read Before Integrating)
+
+1. **Ask the user for real credentials**: Before generating final runnable code, ask the user for their `name`, `ownerid` (`ownerId`), and `version` from **https://epicauth.cc/app**, and prefer loading them from environment variables (`EPICAUTH_APP_NAME`, `EPICAUTH_OWNER_ID`, `EPICAUTH_APP_VERSION`, `EPICAUTH_LICENSE`, `EPICAUTH_USERNAME`, `EPICAUTH_PASSWORD`).
+2. **Single-Instance Session Lifecycle**: Construct `EpicAuth\Client` **once** via `new Client(new Options(...))`, call `$client->init()` **once**, and reuse that same instance for every subsequent call (`license`, `login`, `var`, `getVar`, `setVar`, `file`, `check`, `logout`, etc.). Never recreate the client per operation or pass `session_id` manually.
+3. **Immutable Snapshots & Redacted Debug Info**: `userData()` and `appData()` return immutable `readonly` DTOs (`EpicAuth\Types\UserData`, `EpicAuth\Types\AppData`). `Client::__debugInfo()` redacts `$sessionId` so `var_dump()` never leaks tokens.
+
+## Minimal Quickstart
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use EpicAuth\Client;
+use EpicAuth\Options;
+
+$client = new Client(new Options(
+    name: $_ENV['EPICAUTH_APP_NAME'] ?? getenv('EPICAUTH_APP_NAME') ?: '',
+    ownerId: $_ENV['EPICAUTH_OWNER_ID'] ?? getenv('EPICAUTH_OWNER_ID') ?: '',
+    version: $_ENV['EPICAUTH_APP_VERSION'] ?? getenv('EPICAUTH_APP_VERSION') ?: '',
+));
+
+$client->init();
+$user = $client->license($_ENV['EPICAUTH_LICENSE'] ?? getenv('EPICAUTH_LICENSE') ?: '');
+
+echo "Authenticated as {$user->username} ({$user->subscription})\n";
+```
+
+## Documentation
+
+- [AI Integration Guide](AGENTS.md): Mandatory rules for AI coding assistants (credential prompts, single-instance lifecycle, verified PHP API signatures).
+- [Getting Started](docs/getting-started.md): Composer installation, obtaining credentials from https://epicauth.cc/app, and minimal working examples.
+- [Session Lifecycle](docs/session-lifecycle.md): Encapsulated session state, single-instance rule, `__debugInfo()` redaction, and immutable readonly DTOs.
+- [API Reference](docs/api-reference.md): Complete method signatures, `Options` configuration, readonly data models, and typed exception hierarchy.
+- [README](README.md): Project overview, quickstart examples, and Packagist release guide.
+
+## Examples
+
+- [Interactive Console Auth](examples/console_auth.php): Interactive CLI prompt choosing between license key or username/password login.
+- [License Auth](examples/license_auth.php): License key authentication flow reading the key from the environment or console.
+- [User Login](examples/login_user.php): Username/password login with optional 2FA and application stats.
